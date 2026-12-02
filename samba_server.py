@@ -56,7 +56,6 @@ def log(msg):
     print(f"{datetime.datetime.now().astimezone().isoformat(timespec='seconds')} [samba] {msg}", flush=True)
 
 
-# --------------------------------------------------------------------------- audit log receiver
 class AuditLogger(threading.Thread):
     """Tiny syslog receiver on /dev/log. smbd logs auth events and full_audit
     file-access events to syslog; we persist them as daily files on the PVC."""
@@ -104,7 +103,6 @@ class AuditLogger(threading.Thread):
                 log(text)
 
 
-# --------------------------------------------------------------------------- config parsing
 def read_lines(path):
     with open(path) as f:
         return f.read().splitlines()
@@ -159,7 +157,6 @@ def config_hash():
     return h.hexdigest()
 
 
-# --------------------------------------------------------------------------- smb.conf
 GLOBAL = f"""[global]
    server role = standalone server
    workgroup = WORKGROUP
@@ -238,7 +235,6 @@ def build_smb_conf(shares, users):
     return "".join(out)
 
 
-# --------------------------------------------------------------------------- filesystem
 def ensure_dir(path, mode, uid=DROPBOX_UID, gid=DROPBOX_GID):
     os.makedirs(path, exist_ok=True)
     os.chown(path, uid, gid)
@@ -249,14 +245,13 @@ def ensure_dirs(shares):
     ensure_dir(SHARES_DIR, 0o2750)
     ensure_dir(SYSTEM_DIR, 0o2750)
     ensure_dir(LOGS_DIR, 0o2750)
-    ensure_dir(AUDIT_DIR, 0o2750, uid=0)  # only root (samba) writes, admin share can read
+    ensure_dir(AUDIT_DIR, 0o2750, uid=0)
     ensure_dir(os.path.join(SYSTEM_DIR, "processing"), 0o2770)
     for s in shares:
         for sub in ("", "inbox", "failed"):
             ensure_dir(os.path.join(SHARES_DIR, s, sub), 0o2770)
 
 
-# --------------------------------------------------------------------------- accounts
 def run(cmd, stdin=None):
     return subprocess.run(cmd, input=stdin, text=True, capture_output=True)
 
@@ -282,11 +277,10 @@ def sync_users(users):
         log(f"removed user {name}")
 
 
-# --------------------------------------------------------------------------- main
 class Server:
     def __init__(self):
         self.smbd = None
-        self.applied = None  # (hash, access_pairs, passwords)
+        self.applied = None
         self.stopping = False
 
     def apply(self):

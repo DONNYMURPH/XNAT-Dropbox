@@ -70,7 +70,6 @@ def is_hidden(name):
         or name.endswith(".part") or name.endswith(".tmp")
 
 
-# --------------------------------------------------------------------------- detection
 def files_under(path):
     if os.path.isfile(path):
         yield path
@@ -114,7 +113,6 @@ def inbox_items(share):
         yield LOOSE, loose
 
 
-# --------------------------------------------------------------------------- DICOM summary
 def fmt_name(pn):
     """DICOM 'DOE^JOHN^M' -> 'DOE, JOHN M'"""
     parts = [p.strip() for p in str(pn or "").split("^")]
@@ -173,7 +171,6 @@ def write_log(share, folder, status, studies, detail):
             log(f"could not write {path}: {e}")
 
 
-# --------------------------------------------------------------------------- sending
 def dcmsend(path, report):
     cmd = ["dcmsend", PEER, PORT, "-aet", CALLING_AE, "-aec", CALLED_AE,
            "--scan-directories", "--recurse", "--no-halt", "-ta", "60", "-td", "600",
@@ -182,7 +179,7 @@ def dcmsend(path, report):
     with open(out_path, "w") as out:
         p = subprocess.Popen(cmd, stdout=out, stderr=subprocess.STDOUT)
         start = time.time()
-        while p.poll() is None:  # keep the liveness heartbeat fresh during long sends
+        while p.poll() is None:
             beat()
             if time.time() - start > SEND_TIMEOUT:
                 p.kill()
